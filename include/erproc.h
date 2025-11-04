@@ -5,6 +5,7 @@
 #include <sys/socket.h>
 #include <stdlib.h>
 #include <arpa/inet.h>
+#include <stdbool.h>
 
 int Socket(int domain, int type, int protocol);
 void Bind(int sockfd, const struct sockaddr * addr, socklen_t addrlen);

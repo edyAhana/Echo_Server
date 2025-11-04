@@ -1,5 +1,6 @@
 #include <netinet/in.h>
 #include <unistd.h>
+#include <string.h>
 
 #include "erproc.h"
 
@@ -11,18 +12,32 @@ int main() {
 	Inet_pton(AF_INET, "127.0.0.1", &adr.sin_addr);
 	Connect(client, (struct sockaddr*) &adr, sizeof adr);
 
-	write(client, "hello\n", 6);
-		
 	ssize_t nsize = 0;
 	char buff[256];
-	nsize = read(client, buff, 256);
-	
-	if(nsize == -1) {
-		perror("faild to read messege");
-		exit(EXIT_FAILURE);
+
+	bool isExit = false;
+
+	while(!isExit) {
+		nsize = read(client, buff, 256);
+		if(nsize == -1) {
+			isExit = true;
+			continue;
+		}
+
+		write(STDOUT_FILENO, buff, nsize);
+		
+		nsize =  read(STDIN_FILENO, buff, nsize);
+
+		if(nsize > 3) {
+			if(!strncmp(buff, "quit", 4)) {
+				isExit = true;
+				continue;
+			}
+		}
+
+		write(client, buff, nsize);
 	}
 
-	write(STDOUT_FILENO, buff, nsize);
 	close(client);
 	return 0;
 }
